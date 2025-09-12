@@ -7,6 +7,7 @@ import MetricsOverview from "@/components/dashboard/metrics-overview";
 import PatternDetection from "@/components/dashboard/pattern-detection";
 import CreditManagement from "@/components/dashboard/credit-management";
 import RecentFeedback from "@/components/dashboard/recent-feedback";
+import FeedbackSubmission from "@/components/dashboard/feedback-submission";
 import UserImpact from "@/components/dashboard/user-impact";
 import SubscriptionManagement from "@/components/dashboard/subscription-management";
 
@@ -60,10 +61,19 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
             {/* Recent Feedback */}
-            <RecentFeedback />
+            <div className="lg:col-span-2">
+              <RecentFeedback />
+            </div>
             
+            {/* Feedback Submission */}
+            <div className="lg:col-span-1">
+              <FeedbackSubmission />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
             {/* User Impact Dashboard */}
             <UserImpact />
           </div>
