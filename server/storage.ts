@@ -130,9 +130,12 @@ export class DatabaseStorage implements IStorage {
     return workspace || undefined;
   }
 
-  async getUserWorkspaces(userId: string): Promise<Workspace[]> {
+  async getUserWorkspaces(userId: string): Promise<(Workspace & { userRole: string })[]> {
     const result = await db
-      .select({ workspace: workspaces })
+      .select({ 
+        workspace: workspaces,
+        memberRole: workspaceMembers.role
+      })
       .from(workspaces)
       .leftJoin(workspaceMembers, eq(workspaces.id, workspaceMembers.workspaceId))
       .where(
@@ -142,7 +145,10 @@ export class DatabaseStorage implements IStorage {
         )
       );
     
-    return result.map(r => r.workspace);
+    return result.map(r => ({
+      ...r.workspace,
+      userRole: r.workspace.ownerId === userId ? 'owner' : (r.memberRole || 'member')
+    }));
   }
 
   async createWorkspace(workspace: InsertWorkspace): Promise<Workspace> {
@@ -186,6 +192,33 @@ export class DatabaseStorage implements IStorage {
       .where(eq(workspaceMembers.workspaceId, workspaceId));
     
     return result.map(r => r.user);
+  }
+
+  async getUserRoleInWorkspace(userId: string, workspaceId: string): Promise<string | null> {
+    // Check if user is the workspace owner
+    const workspace = await db
+      .select()
+      .from(workspaces)
+      .where(eq(workspaces.id, workspaceId))
+      .limit(1);
+    
+    if (workspace.length > 0 && workspace[0].ownerId === userId) {
+      return 'owner';
+    }
+
+    // Check workspace member role
+    const member = await db
+      .select({ role: workspaceMembers.role })
+      .from(workspaceMembers)
+      .where(
+        and(
+          eq(workspaceMembers.workspaceId, workspaceId),
+          eq(workspaceMembers.userId, userId)
+        )
+      )
+      .limit(1);
+    
+    return member.length > 0 ? member[0].role : null;
   }
 
   async getFeedbackBoard(id: string): Promise<FeedbackBoard | undefined> {

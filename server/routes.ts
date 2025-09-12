@@ -109,6 +109,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/workspaces/:workspaceId/role", authenticateToken, requireWorkspaceAccess, async (req: AuthRequest, res) => {
+    try {
+      const userRole = await storage.getUserRoleInWorkspace(req.user!.id, req.params.workspaceId);
+      if (!userRole) {
+        return res.status(403).json({ error: "User not found in workspace" });
+      }
+      res.json({ role: userRole });
+    } catch (error: any) {
+      res.status(500).json({ error: "Failed to fetch user role" });
+    }
+  });
+
   // Credits routes
   app.get("/api/workspaces/:workspaceId/credits", authenticateToken, requireWorkspaceAccess, async (req: AuthRequest, res) => {
     try {
