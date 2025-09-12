@@ -1,0 +1,77 @@
+import { useEffect } from "react";
+import { useAuthStore } from "@/store/auth";
+import { useCreditStore } from "@/store/credits";
+import Sidebar from "@/components/layout/sidebar";
+import TopBar from "@/components/layout/topbar";
+import MetricsOverview from "@/components/dashboard/metrics-overview";
+import PatternDetection from "@/components/dashboard/pattern-detection";
+import CreditManagement from "@/components/dashboard/credit-management";
+import RecentFeedback from "@/components/dashboard/recent-feedback";
+import UserImpact from "@/components/dashboard/user-impact";
+import SubscriptionManagement from "@/components/dashboard/subscription-management";
+
+export default function Dashboard() {
+  const { currentWorkspace, token, fetchWorkspaces } = useAuthStore();
+  const { fetchCredits } = useCreditStore();
+
+  useEffect(() => {
+    if (token && !currentWorkspace) {
+      fetchWorkspaces();
+    }
+  }, [token, currentWorkspace, fetchWorkspaces]);
+
+  useEffect(() => {
+    if (currentWorkspace && token) {
+      fetchCredits(currentWorkspace.id, token);
+    }
+  }, [currentWorkspace, token, fetchCredits]);
+
+  if (!currentWorkspace) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading your workspace...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-screen overflow-hidden">
+      <Sidebar />
+      
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <TopBar />
+        
+        <main className="flex-1 overflow-auto p-6" data-testid="dashboard-main">
+          {/* Metrics Overview */}
+          <MetricsOverview />
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+            {/* Pattern Detection Dashboard */}
+            <div className="lg:col-span-2">
+              <PatternDetection />
+            </div>
+            
+            {/* Credit Management */}
+            <div className="lg:col-span-1">
+              <CreditManagement />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            {/* Recent Feedback */}
+            <RecentFeedback />
+            
+            {/* User Impact Dashboard */}
+            <UserImpact />
+          </div>
+
+          {/* Subscription Management */}
+          <SubscriptionManagement />
+        </main>
+      </div>
+    </div>
+  );
+}
