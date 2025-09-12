@@ -30,7 +30,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const user = await storage.createUser(userData);
-      const token = generateToken(user);
+      
+      // Create default workspace for new user
+      const defaultWorkspace = await storage.createWorkspace({
+        name: `${userData.firstName || userData.username}'s Workspace`,
+        slug: `${userData.username}-workspace`,
+        ownerId: user.id,
+        subscriptionTier: 'starter',
+        creditsAvailable: 50, // Free starter credits
+        creditsUsed: 0
+      });
+      
+      const token = generateToken(user, defaultWorkspace.id);
       
       res.json({ user: { ...user, password: undefined }, token });
     } catch (error: any) {
